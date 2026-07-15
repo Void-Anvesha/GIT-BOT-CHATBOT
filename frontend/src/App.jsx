@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Bot, ChevronDown, ChevronRight, FolderOpen, History, MessageSquare, Plus, Send, Sparkles } from 'lucide-react'
+import { Bot, ChevronDown, ChevronRight, FolderOpen, History, MessageSquare, Moon, Plus, Send, Sparkles, Sun } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
@@ -341,6 +341,16 @@ function RepoCard({ repo, active, onSelect }) {
   )
 }
 
+function ThemeToggle({ theme, onToggle }) {
+  const isLight = theme === 'light'
+  return (
+    <button type="button" onClick={onToggle} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-blue-400 hover:text-white" aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}>
+      {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+      <span>{isLight ? 'Dark mode' : 'Light mode'}</span>
+    </button>
+  )
+}
+
 function App() {
   const [repo, setRepo] = useState(null)
   const [messages, setMessages] = useState(initialMessages)
@@ -348,8 +358,14 @@ function App() {
   const [isTyping, setIsTyping] = useState(false)
   const [showUpload, setShowUpload] = useState(true)
   const [repos, setRepos] = useState(repoHistory)
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
 
   const activeRepo = useMemo(() => repo || repos[0], [repo, repos])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
 
   useEffect(() => {
     if (!repo) return
@@ -472,8 +488,8 @@ function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {showUpload ? (
-        <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.15),_transparent_50%)] p-4">
-          <UploadForm onAnalyze={handleAnalyze} onBackToUpload={() => setShowUpload(true)} />
+        <div className={`flex min-h-screen items-center justify-center p-4 ${theme === 'light' ? 'bg-slate-100' : 'bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.15),_transparent_50%)]'}`}>
+          <div className="relative w-full"><div className="absolute right-4 top-4 z-10"><ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} /></div><UploadForm onAnalyze={handleAnalyze} onBackToUpload={() => setShowUpload(true)} /></div>
         </div>
       ) : (
         <div className="flex h-screen flex-col overflow-hidden lg:flex-row">
@@ -484,7 +500,7 @@ function App() {
                 <div className="text-sm font-semibold text-slate-100">{activeRepo?.name || 'No repo selected'}</div>
                 <div className="text-sm text-slate-500">Grounded codebase assistant</div>
               </div>
-              <button onClick={() => setShowUpload(true)} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-blue-400 hover:text-white">New Repo</button>
+              <div className="flex items-center gap-3"><ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} /><button onClick={() => setShowUpload(true)} className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-blue-400 hover:text-white">New Repo</button></div>
             </header>
 
             <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
