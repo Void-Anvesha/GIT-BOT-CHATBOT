@@ -1,0 +1,72 @@
+[
+  {
+    "id": "git-basics-init-clone",
+    "title": "Start a repository",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-basics-init-clone",
+    "text": "Use git init to turn an existing folder into a local Git repository. Use git clone <repository-url> to copy an existing remote repository to your machine. After cloning, Git automatically creates an origin remote that points to the source repository."
+  },
+  {
+    "id": "git-basics-status-add-commit",
+    "title": "Save changes with commits",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-basics-status-add-commit",
+    "text": "Use git status to inspect changed, staged, and untracked files. Use git add <path> to stage selected changes, or git add . to stage changes under the current directory. Use git commit -m \"message\" to save staged changes as a commit. Good commit messages explain what changed and why."
+  },
+  {
+    "id": "git-branches",
+    "title": "Work with branches",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-branches",
+    "text": "Branches let you work on changes without directly modifying the main line of development. Use git branch to list local branches. Use git switch -c <branch-name> to create and switch to a new branch. Use git switch <branch-name> to move to an existing branch."
+  },
+  {
+    "id": "git-remote-push-pull",
+    "title": "Sync with GitHub",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-remote-push-pull",
+    "text": "Use git remote -v to view remote repositories. Use git push origin <branch-name> to upload local commits to GitHub. Use git pull to fetch remote commits and merge them into the current branch. If you are on a new branch, git push -u origin <branch-name> sets the upstream so future git push and git pull commands know the default remote branch."
+  },
+  {
+    "id": "github-pull-request",
+    "title": "Create a pull request",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#github-pull-request",
+    "text": "A pull request proposes changes from one branch into another branch. A common workflow is: create a feature branch, commit changes, push the branch to GitHub, open a pull request, describe the change, request review, address comments, and merge after checks pass."
+  },
+  {
+    "id": "git-merge-conflicts",
+    "title": "Resolve merge conflicts",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-merge-conflicts",
+    "text": "A merge conflict happens when Git cannot automatically combine changes. Open the conflicted files, choose the correct final content, remove conflict markers such as <<<<<<<, =======, and >>>>>>>, then run git add <file>. Finish with git commit for a merge or git rebase --continue for a rebase."
+  },
+  {
+    "id": "git-undo-last-commit",
+    "title": "Undo recent Git changes",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#git-undo-last-commit",
+    "text": "Use git restore <file> to discard unstaged changes in a file. Use git restore --staged <file> to unstage a file while keeping the working tree changes. Use git revert <commit> to create a new commit that undoes a previous commit. Prefer git revert for commits already pushed to a shared branch."
+  },
+  {
+    "id": "github-fork",
+    "title": "Fork and contribute",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#github-fork",
+    "text": "A fork is your copy of someone else's GitHub repository. To contribute, fork the repository, clone your fork, create a branch, commit changes, push to your fork, and open a pull request against the original repository. Keep your fork updated by adding the original repository as an upstream remote."
+  },
+  {
+    "id": "gitignore",
+    "title": "Ignore generated or secret files",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#gitignore",
+    "text": "A .gitignore file tells Git which untracked files to ignore. Common ignored files include virtual environments, dependency folders, build outputs, logs, caches, and local .env files. If a file is already tracked, adding it to .gitignore is not enough; remove it from tracking with git rm --cached <file>."
+  },
+  {
+    "id": "github-actions",
+    "title": "GitHub Actions basics",
+    "source": "Local Git/GitHub guide",
+    "url": "knowledge_base/git_github.json#github-actions",
+    "text": "GitHub Actions runs automated workflows from YAML files stored in .github/workflows. Workflows can run tests, lint code, build artifacts, deploy apps, or check pull requests. A workflow is triggered by events such as push, pull_request, schedule, or manual workflow_dispatch."
+  }
+]
