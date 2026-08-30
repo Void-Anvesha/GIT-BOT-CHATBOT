@@ -7,3 +7,6 @@ vector_index/
 repo-*/
 frontend/node_modules/
 frontend/dist/
+*.md
+!README.md
+!**/README.md
