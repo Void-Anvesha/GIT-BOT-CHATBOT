@@ -1,6 +1,34 @@
 # 🤖 GitBot — Grounded Repo & Git/GitHub Assistant
 
+<<<<<<< Updated upstream
 GitBot is an AI assistant that helps developers, beginners, and professionals understand codebases and use Git/GitHub more effectively. Point it at a public GitHub repository (or upload a folder), and it indexes the code with retrieval-augmented generation (RAG) so you can ask grounded, context-aware questions about architecture, files, and flows — no hallucinated answers about code that doesn't exist. It also includes a dedicated Git/GitHub command-help chat for troubleshooting errors, merge conflicts, authentication issues, and everyday Git commands.
+=======
+This project is an AI-powered Git/GitHub assistant built with FastAPI, Streamlit, and retrieval-augmented generation (RAG). It helps developers ask questions about a repository, retrieve relevant code and documentation context, and receive grounded answers for tasks such as code review, test generation, security scanning, and architecture understanding.
+
+## Project at a glance
+
+This project demonstrates an end-to-end AI engineering workflow:
+- ingesting repository content and documentation
+- building a semantic index for retrieval
+- routing user requests through intent-based logic
+- generating answers with Gemini using the retrieved context
+- presenting the experience through a simple interactive UI
+
+## How it works
+
+1. The user selects a local repository folder or provides a GitHub URL.
+2. The backend indexes the repository and knowledge base content.
+3. A semantic search step finds the most relevant chunks for the user question.
+4. Gemini generates a grounded answer using that context.
+5. The Streamlit app displays the answer, retrieved context, and tool-specific results.
+
+## Interview talking points
+
+- This project combines retrieval systems, LLMs, APIs, and UI development into one practical product.
+- It shows how AI can be applied to real developer productivity use cases.
+- The architecture is modular, with separate components for indexing, retrieval, routing, and product features.
+- The same idea also fits modern AI workflows where tools like ChatGPT or Claude can analyze uploaded project files to explain code, review structure, and accelerate onboarding.
+>>>>>>> Stashed changes
 
 ---
 

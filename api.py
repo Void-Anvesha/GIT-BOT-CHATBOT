@@ -1,6 +1,6 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from pathlib import Path
 import tempfile
@@ -29,9 +29,15 @@ app.add_middleware(
 )
 
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
+
 class AskRequest(BaseModel):
     question: str
-    top_k: Optional[int] = 4
+    top_k: Optional[int] = 8
+    history: list[ChatMessage] = Field(default_factory=list)
 
 
 class BuildIndexRequest(BaseModel):
@@ -73,6 +79,16 @@ class AgentResponse(BaseModel):
     answer: str
 
 
+@app.get("/", tags=["Health"])
+def root():
+    return {
+        "status": "ok",
+        "service": "GitHub Helper RAG API",
+        "docs": "/docs",
+        "frontend": "http://localhost:3000",
+    }
+
+
 class DependencyResponse(BaseModel):
     summary: str
     graph: dict
@@ -97,7 +113,11 @@ def ask(request: AskRequest):
     try:
         intent, description = classify_intent(request.question)
         if intent in {"workflow", "code_explain", "security"}:
-            agent_result = create_agent_response(request.question, top_k=request.top_k)
+            agent_result = create_agent_response(
+                request.question,
+                top_k=request.top_k,
+                history=[item.model_dump() for item in request.history],
+            )
             return AskResponse(
                 answer=agent_result["answer"],
                 context=agent_result["context"],
@@ -111,15 +131,24 @@ def ask(request: AskRequest):
         v_hits = vector_query(request.question, top_k=request.top_k)
         if v_hits:
             formatted = []
-            for i, h in enumerate(v_hits, start=1):
-                formatted.append(f"[{i}] {h['title']}\nSource: {h.get('source','')} ({h.get('url','')})\n{h.get('text','')}")
+            for h in v_hits:
+                path = str(h.get("id") or h.get("title", "Unknown file")).rsplit("::", 1)[0]
+                formatted.append(
+                    f'<repository_file path="{path}" title="{h["title"]}">\n'
+                    f'{h.get("text", "")}\n'
+                    "</repository_file>"
+                )
             context = "\n\n".join(formatted)
         else:
             context = "No matching snippets were found in the indexed repository."
 
         # Give Gemini the same repository chunks selected above. Previously this
         # call performed a second lookup against the unrelated Git knowledge base.
-        gemini_result = ask_gemini(request.question, context=context)
+        gemini_result = ask_gemini(
+            request.question,
+            context=context,
+            history=[item.model_dump() for item in request.history],
+        )
         if isinstance(gemini_result, dict):
             answer = gemini_result.get("answer", "No answer returned from Gemini.")
             context = context or gemini_result.get("sources", context)

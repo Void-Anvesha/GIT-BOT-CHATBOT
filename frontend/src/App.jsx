@@ -27,14 +27,7 @@ async function ensureSuccessfulResponse(response) {
 
 const repoHistory = []
 
-const initialMessages = [
-  {
-    id: 1,
-    role: 'assistant',
-    content: 'I can help you inspect this repository, explain components, and answer questions grounded in the codebase.',
-    sources: []
-  }
-]
+const initialMessages = []
 
 function Sidebar({ repos, activeRepo, onSelectRepo, onNewRepo }) {
   return (
@@ -62,7 +55,7 @@ function Sidebar({ repos, activeRepo, onSelectRepo, onNewRepo }) {
             Recent Repos
           </div>
           <div className="space-y-2">
-            {repos.map((repo) => (
+            {repos.length ? repos.map((repo) => (
               <button
                 key={repo.id}
                 onClick={() => onSelectRepo(repo)}
@@ -80,13 +73,13 @@ function Sidebar({ repos, activeRepo, onSelectRepo, onNewRepo }) {
                   <span>{repo.lastIndexed}</span>
                 </div>
               </button>
-            ))}
+            )) : <p className="px-2 py-2 text-sm text-slate-500">Your analyzed repositories will appear here.</p>}
           </div>
         </div>
 
         <div>
           <div className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-500">Files</div>
-          {activeRepo?.tree?.length ? <FileTree tree={activeRepo.tree} /> : <p className="px-2 text-sm text-slate-500">{activeRepo?.status === 'Indexing' ? 'Building file tree…' : 'No repository selected.'}</p>}
+          {activeRepo?.tree?.length ? <FileTree tree={activeRepo.tree} /> : <p className="px-2 text-sm text-slate-500">{activeRepo?.status === 'Indexing' ? 'Building the file list…' : 'Select a repository to view its files.'}</p>}
           {activeRepo?.treeTruncated ? <p className="mt-2 px-2 text-xs text-slate-500">Showing the first 2,000 files.</p> : null}
         </div>
       </div>
@@ -150,7 +143,7 @@ function UploadForm({ onAnalyze, onBackToUpload }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl shadow-black/30">
+    <div className="surface-card mx-auto flex w-full max-w-5xl flex-col rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl shadow-black/30">
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-blue-400">
@@ -163,10 +156,10 @@ function UploadForm({ onAnalyze, onBackToUpload }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
-          <div className="mb-4 flex rounded-lg border border-slate-800 p-1">
-            <button onClick={() => setMode('link')} className={`flex-1 rounded-md px-3 py-2 text-sm ${mode === 'link' ? 'bg-blue-500/10 text-blue-400' : 'text-slate-400'}`}>GitHub Repo Link</button>
-            <button onClick={() => setMode('folder')} className={`flex-1 rounded-md px-3 py-2 text-sm ${mode === 'folder' ? 'bg-blue-500/10 text-blue-400' : 'text-slate-400'}`}>Upload Folder</button>
+        <div className="surface-card panel-blue rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
+          <div className="tab-list mb-4 flex rounded-lg border border-slate-800 p-1">
+            <button onClick={() => setMode('link')} className={`tab-button flex-1 rounded-md px-3 py-2 text-sm ${mode === 'link' ? 'is-active bg-blue-500/10 text-blue-400' : 'text-slate-400'}`}>GitHub Repo Link</button>
+            <button onClick={() => setMode('folder')} className={`tab-button flex-1 rounded-md px-3 py-2 text-sm ${mode === 'folder' ? 'is-active bg-blue-500/10 text-blue-400' : 'text-slate-400'}`}>Upload Folder</button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -221,10 +214,7 @@ function UploadForm({ onAnalyze, onBackToUpload }) {
 }
 
 function GitHubHelpChat() {
-  const welcomeMessage = { id: 1, role: 'assistant', content: 'Need help with a Git or GitHub command? Paste the command or error message here.' }
-  const [messages, setMessages] = useState([
-    welcomeMessage
-  ])
+  const [messages, setMessages] = useState([])
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -253,20 +243,34 @@ function GitHubHelpChat() {
   }
 
   return (
-    <div className="flex min-h-[480px] flex-col rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
+    <div className="surface-card panel-purple flex min-h-[480px] flex-col rounded-2xl border border-slate-800 bg-slate-950/70 p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-sm font-medium text-blue-400"><Bot className="h-4 w-4" /> GitHub command help</div>
           <p className="mt-2 text-sm text-slate-400">Ask about commands, pull requests, authentication, merge conflicts, or paste an error.</p>
         </div>
-        <button type="button" onClick={() => { setMessages([welcomeMessage]); setQuestion('') }} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-blue-400 hover:text-white">Clear</button>
+        <button type="button" onClick={() => { setMessages([]); setQuestion('') }} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 transition hover:border-blue-400 hover:text-white">Clear</button>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto pr-1">
-        {messages.map((message) => <MessageBubble key={message.id} message={message} />)}
+        {messages.length ? messages.map((message) => <MessageBubble key={message.id} message={message} />) : (
+          <div className="empty-guide rounded-xl p-4">
+            <p className="text-sm text-slate-500">Enter a Git command or error below to get guidance.</p>
+            <ol className="mt-4 space-y-3 text-sm text-slate-400">
+              <li><strong>1. Paste</strong> the command or exact error.</li>
+              <li><strong>2. Send</strong> it for a safe explanation.</li>
+              <li><strong>3. Apply</strong> the suggested fix after reviewing it.</li>
+            </ol>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {['Explain a Git command', 'Resolve a merge conflict', 'Fix authentication'].map((prompt) => (
+                <button key={prompt} type="button" onClick={() => setQuestion(prompt)} className="prompt-chip rounded-full px-3 py-1.5 text-xs">{prompt}</button>
+              ))}
+            </div>
+          </div>
+        )}
         {loading ? <div className="rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-3 text-sm text-slate-400">Checking…</div> : null}
       </div>
       <form onSubmit={sendQuestion} className="mt-4 flex gap-2 border-t border-slate-800 pt-4">
-        <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="e.g. git push was rejected" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-blue-400" />
+        <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Enter a Git command or paste an error" className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 outline-none focus:border-blue-400" />
         <button disabled={loading} className="rounded-lg bg-blue-500 px-3 text-white hover:bg-blue-400 disabled:opacity-60" aria-label="Ask GitHub helper"><Send className="h-4 w-4" /></button>
       </form>
     </div>
@@ -276,9 +280,9 @@ function GitHubHelpChat() {
 function MessageBubble({ message }) {
   return (
     <div className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${message.role === 'user' ? 'bg-blue-500 text-white' : 'border border-slate-800 bg-slate-900/80 text-slate-200'}`}>
+      <div className={`${message.role === 'user' ? 'max-w-[85%] bg-blue-500 text-white' : 'w-full max-w-4xl border border-slate-800 bg-slate-900/80 text-slate-200'} rounded-2xl px-5 py-4 sm:px-6 sm:py-5`}>
         {message.role === 'assistant' ? (
-          <div className="prose prose-invert prose-sm max-w-none prose-code:font-mono">
+          <div className="chat-markdown">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
@@ -344,7 +348,7 @@ function RepoCard({ repo, active, onSelect }) {
 function ThemeToggle({ theme, onToggle }) {
   const isLight = theme === 'light'
   return (
-    <button type="button" onClick={onToggle} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-blue-400 hover:text-white" aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}>
+    <button type="button" onClick={onToggle} aria-pressed={isLight} className={`theme-toggle inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition ${isLight ? 'is-light border-blue-400 bg-blue-500/10 text-blue-400' : 'border-slate-700 text-slate-300 hover:border-blue-400 hover:text-white'}`} aria-label={`Switch to ${isLight ? 'dark' : 'light'} mode`}>
       {isLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
       <span>{isLight ? 'Dark mode' : 'Light mode'}</span>
     </button>
@@ -369,14 +373,7 @@ function App() {
 
   useEffect(() => {
     if (!repo) return
-    setMessages([
-      {
-        id: 1,
-        role: 'assistant',
-        content: `I’m ready to answer questions about ${repo.name}. Ask me anything about the architecture, APIs, or implementation details.`,
-        sources: []
-      }
-    ])
+    setMessages([])
   }, [repo])
 
   const handleAnalyze = async ({ link, mode, files, folder }) => {
@@ -432,14 +429,7 @@ function App() {
       }
       setRepo(readyRepo)
       setRepos((prev) => [readyRepo, ...prev.filter((item) => item.name !== repoName)].slice(0, 4))
-      setMessages([
-        {
-          id: 1,
-          role: 'assistant',
-          content: 'Repository indexed. Ask me anything about the codebase.',
-          sources: []
-        }
-      ])
+      setMessages([])
     } catch (error) {
       setMessages([
         {
@@ -465,7 +455,10 @@ function App() {
       const response = await fetch(`${BASE_URL}/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: input.trim() })
+        body: JSON.stringify({
+          question: input.trim(),
+          history: messages.slice(-6).map(({ role, content }) => ({ role, content }))
+        })
       })
 
       await ensureSuccessfulResponse(response)
@@ -489,7 +482,7 @@ function App() {
     <div className="min-h-screen bg-slate-950 text-slate-100">
       {showUpload ? (
         <div className={`flex min-h-screen items-center justify-center p-4 ${theme === 'light' ? 'bg-slate-100' : 'bg-[radial-gradient(circle_at_top_left,_rgba(59,130,246,0.15),_transparent_50%)]'}`}>
-          <div className="relative w-full"><div className="absolute right-4 top-4 z-10"><ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} /></div><UploadForm onAnalyze={handleAnalyze} onBackToUpload={() => setShowUpload(true)} /></div>
+          <div className="relative w-full"><div className="fixed right-4 top-4 z-50 sm:right-6 sm:top-6"><ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')} /></div><UploadForm onAnalyze={handleAnalyze} onBackToUpload={() => setShowUpload(true)} /></div>
         </div>
       ) : (
         <div className="flex h-screen flex-col overflow-hidden lg:flex-row">
@@ -504,11 +497,16 @@ function App() {
             </header>
 
             <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
-              {messages.length === 1 && messages[0].role === 'assistant' && !messages[0].sources?.length ? (
-                <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
+              {messages.length === 0 ? (
+                <div className="surface-card panel-blue flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
                   <MessageSquare className="h-10 w-10 text-slate-600" />
                   <h2 className="mt-4 text-xl font-semibold text-slate-100">Ask me anything about this repo</h2>
                   <p className="mt-2 max-w-lg text-sm text-slate-500">I can explain architecture, locate files, summarize flows, and answer code-related questions using retrieved context.</p>
+                  <div className="mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+                    {['Summarize this project', 'Explain the architecture', 'Show the request flow'].map((prompt) => (
+                      <button key={prompt} onClick={() => setInput(prompt)} className="prompt-chip rounded-full px-4 py-2 text-sm">{prompt}</button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -520,7 +518,19 @@ function App() {
 
             <div className="border-t border-slate-800 bg-slate-950/80 p-4 sm:p-6">
               <div className="flex items-end gap-3 rounded-2xl border border-slate-800 bg-slate-900/80 p-3">
-                <textarea value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about the codebase..." className="min-h-[48px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-slate-200 outline-none" rows={1} />
+                <textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault()
+                      handleSend()
+                    }
+                  }}
+                  placeholder="Ask about the codebase..."
+                  className="min-h-[48px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-slate-200 outline-none"
+                  rows={1}
+                />
                 <button disabled={isTyping} onClick={handleSend} className="rounded-xl bg-blue-500 p-3 text-white transition hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-60">
                   <Send className="h-4 w-4" />
                 </button>
