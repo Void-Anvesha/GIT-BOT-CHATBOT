@@ -4,6 +4,4 @@ streamlit
 python-dotenv
 google-genai
 requests
-sentence-transformers
-tokenizers>=0.21,<0.22
-faiss-cpu
+python-multipart

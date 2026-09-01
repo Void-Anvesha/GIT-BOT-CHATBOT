@@ -172,8 +172,8 @@ def github_help(request: AskRequest):
 
 @app.post("/build-index", response_model=BuildIndexResponse)
 def build_index(request: BuildIndexRequest):
+    repo_path = None
     try:
-        repo_path = None
         if request.source_type == "github":
             if not request.repo_url:
                 raise HTTPException(status_code=400, detail="A GitHub repository URL is required")
@@ -193,6 +193,9 @@ def build_index(request: BuildIndexRequest):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if request.source_type == "github" and repo_path is not None:
+            shutil.rmtree(repo_path.parent, ignore_errors=True)
 
 
 @app.post("/upload-repo", response_model=UploadRepoResponse)
@@ -219,8 +222,9 @@ def upload_repo(files: List[UploadFile] = File(...)):
             tree_truncated=tree_truncated,
         )
     except Exception as e:
-        shutil.rmtree(temp_dir, ignore_errors=True)
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 @app.get("/dependency-graph", response_model=DependencyResponse)
